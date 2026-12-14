@@ -189,7 +189,7 @@ class Plotter {
                        `,innerWidth=${this.innerWidth},innerHeight=${Plotter.windowHeight}`;
         }
 
-        openPopup(window, "../webUI/Plotter.html", "retro-g15.Plotter",
+        openPopup(window, new URL("./Plotter.html", import.meta.url).href, "retro-g15.Plotter",
                 "location=no,scrollbars,resizable" + geometry,
                 this, this.plotterOnLoad);
     }

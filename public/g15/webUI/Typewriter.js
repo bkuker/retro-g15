@@ -577,7 +577,7 @@ class Typewriter {
         let text = this.paper.textContent;
         let title = "retro-g15 Typewriter Output";
 
-        openPopup(this.window, "./FramePaper.html", "",
+        openPopup(this.window, new URL("./FramePaper.html", import.meta.url).href, "",
                 "scrollbars,resizable,width=500,height=500",
                 this, (ev) => {
             let doc = ev.target;

@@ -639,7 +639,7 @@ class SystemConfig {
         this.doc = null;
         this.window = null;
         this.configReporter = configReporter;
-        openPopup(window, "../webUI/SystemConfig.html", `retro-1620.${SystemConfig.configStorageName}`,
+        openPopup(window, new URL("./SystemConfig.html", import.meta.url).href, `retro-1620.${SystemConfig.configStorageName}`,
                 `location=no,scrollbars,resizable,width=${configWidth},height=${configHeight}`,
                 this, configUI_Load);
     }

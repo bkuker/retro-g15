@@ -26,12 +26,15 @@ class DiagPanel {
     static windowWidth =  740;          // window innerWidth, pixels
 
     /**************************************/
-    constructor(context) {
+    constructor(context, embedHost = null) {
         /* Constructs the G15 diagnostic panel controls and wires up their events.
         "context" is an object passing other objects and callback functions from
         the global script:
             closeDiagPanel() shuts down this panel
             processor is the Processor object
+        "embedHost", if given, is an element in the current page that already contains
+        the DiagPanel.html markup. The panel then runs embedded in that page instead of
+        opening a pop-up window.
         */
 
         this.context = context;
@@ -63,6 +66,15 @@ class DiagPanel {
             this.context.controlPanel.setComputeSwitch(0);
         };
 
+        // Embedded mode: the markup is already in the host page, so no pop-up is needed
+        this.embedded = Boolean(embedHost);
+        if (embedHost) {
+            this.doc = embedHost.ownerDocument;
+            this.window = this.doc.defaultView;
+            this.diagPanelOnLoad({target: this.doc});
+            return;
+        }
+
         // Create the Diag Panel window
         this.doc = null;
         this.window = null;
@@ -79,7 +91,7 @@ class DiagPanel {
                        `,innerWidth=${this.innerWidth},innerHeight=${this.innerHeight}`;
         }
 
-        openPopup(context.window, "./DiagPanel.html", "DiagPanel",
+        openPopup(context.window, new URL("./DiagPanel.html", import.meta.url).href, "DiagPanel",
                 "location=no,scrollbars,resizable" + geometry,
                 this, this.diagPanelOnLoad);
     }
@@ -390,7 +402,9 @@ class DiagPanel {
         this.$$("GoBtn").addEventListener("click", this.boundProcGo);
         this.$$("StopBtn").addEventListener("click", this.boundProcStop);
         this.$$("AudioLines").addEventListener("keyup", this.boundSetAudioLines);
-        this.window.addEventListener("unload", this.boundShutDown);
+        if (!this.embedded) {
+            this.window.addEventListener("unload", this.boundShutDown);
+        }
 
         this.$$("AudioLines").value = this.context.devices.sound.lines.join(",");
         if (Util.nonStandardRPM) {
@@ -400,8 +414,10 @@ class DiagPanel {
         }
 
         // Recalculate scaling and offsets after initial window resize.
-        this.config.restoreWindowGeometry(this.window,
-                this.innerWidth, this.innerHeight, this.windowLeft, this.windowTop);
+        if (!this.embedded) {
+            this.config.restoreWindowGeometry(this.window,
+                    this.innerWidth, this.innerHeight, this.windowLeft, this.windowTop);
+        }
 
         // Start the panel...
         this.updatePanel();
@@ -436,14 +452,18 @@ class DiagPanel {
         }
 
         if (this.window) {
-            this.window.removeEventListener("unload", this.boundShutDown);
-            if (!this.window.closed) {
-                this.config.putWindowGeometry(this.window, "DiagPanel");
-                this.window.close();
+            if (!this.embedded) {
+                this.window.removeEventListener("unload", this.boundShutDown);
+                if (!this.window.closed) {
+                    this.config.putWindowGeometry(this.window, "DiagPanel");
+                    this.window.close();
+                }
             }
 
             this.window = this.doc = this.panel = null;
-            this.context.closeDiagPanel();
+            if (!this.embedded) {
+                this.context.closeDiagPanel();
+            }
         }
     }
 

@@ -86,7 +86,7 @@ H1 {
     top:                0;
     left:               0;
     width:              100%;
-    height:             calc(100% - 8px);
+    height:             calc(100%);
     display:            block;
     visibility:         hidden;
     background-color:   #67AAB2;        /* sort of teal/turquoise */

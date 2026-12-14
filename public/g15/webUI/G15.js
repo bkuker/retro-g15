@@ -25,10 +25,20 @@ import {SystemConfig} from "./SystemConfig.js";
 import {Typewriter} from "./Typewriter.js";
 import {Sound} from "./Sound.js";
 
+let currentContext = null;              // context of the most recently loaded emulator
+
+function getG15Context() {
+    /* Returns the current emulator context (processor, devices, controlPanel, ...),
+    so that components outside this page script can attach to the running emulator */
+
+    return currentContext;
+}
+
 let globalLoad = (ev) => {
     const config = new SystemConfig();  // system configuration object
     let diagPanel = null;               // handle for the diagnostic panel
     let statusMsgTimer = 0;             // status message timer control cookie
+    let cancelled = false;              // true if shut down before configuration finished loading
 
     const context = {
         $$,
@@ -37,6 +47,8 @@ let globalLoad = (ev) => {
         systemShutDown,
         window
     };
+
+    currentContext = context;
 
 
     /**************************************/
@@ -97,15 +109,6 @@ let globalLoad = (ev) => {
     }
 
     /**************************************/
-    function beforeUnload(ev) {
-        var msg = "Closing this window will terminate the emulator";
-
-        ev.preventDefault();
-        ev.returnValue = msg;
-        return msg;
-    }
-
-    /**************************************/
     function systemStartup(ev) {
         /* Establishes the system components and adjusts peripheral speeds based
         on drum RPM */
@@ -113,7 +116,6 @@ let globalLoad = (ev) => {
         $$("StartUpBtn").disabled = true;
         $$("ConfigureBtn").disabled = true;
 
-        window.addEventListener("beforeunload", beforeUnload);
         $$("G15Logo").addEventListener("dblclick", openDiagPanel, false);
 
         context.processor = new Processor(context);
@@ -131,6 +133,7 @@ let globalLoad = (ev) => {
         context.devices.paperTapeReader.preload();      // preload the PPR image
         context.processor.powerUp();
         context.controlPanel.enablePanel();
+        document.dispatchEvent(new CustomEvent("g15-started", {detail: context}));
     }
 
     /**************************************/
@@ -155,27 +158,22 @@ let globalLoad = (ev) => {
             }
         }
 
+        document.dispatchEvent(new CustomEvent("g15-stopping", {detail: context}));
         closeDiagPanel();
         $$("G15Logo").removeEventListener("dblclick", openDiagPanel, false);
         $$("StartUpBtn").disabled = false;
         $$("StartUpBtn").focus();
         $$("ConfigureBtn").disabled = false;
-        window.removeEventListener("beforeunload", beforeUnload);
         config.flush();
 
         if (processor.poweredOn) {
             $$("DCPowerLamp").classList.remove("redLit");
-            $$("DCPowerLampFX").classList.add("powerDown");
         }
 
-        setTimeout(() => {       // wait for the DC power supplies...
-            $$("DCPowerLampFX").classList.remove("powerDown");
-            context.controlPanel.disablePanel();
-
-            processor.powerDown();
-            context.devices = null;
-            context.processor = null;
-        }, processor.poweredOn ? 2000 : 1000);
+        context.controlPanel.disablePanel();
+        processor.powerDown();
+        context.devices = null;
+        context.processor = null;
     }
 
     /**************************************/
@@ -232,6 +230,10 @@ let globalLoad = (ev) => {
         parseQueryString();
 
         config.activate().then((msg) => {
+            if (cancelled) {
+                return;
+            }
+
             configReporter(msg);
             context.controlPanel = new ControlPanel(context);
             $$("StartUpBtn").disabled = false;
@@ -242,8 +244,19 @@ let globalLoad = (ev) => {
 
             //$$("StatusMsg").textContent = "??";
             //clearStatusMsg(30);
+
+            systemStartup();            // start automatically; the buttons remain for restart after power-off
         });
     }
+
+    // returns a function that shuts the emulator down (for use by a host component)
+    return () => {
+        if (context.processor) {
+            systemShutDown();
+        } else {
+            cancelled = true;
+        }
+    };
 }; // globalLoad
 
-window.addEventListener("load", globalLoad, {once: true});
+export {globalLoad as mountG15, getG15Context};

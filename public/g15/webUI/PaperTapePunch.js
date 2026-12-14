@@ -157,7 +157,7 @@ class PaperTapePunch {
         temporary window, and pastes that text into the window so it can be copied
         or saved by the user */
 
-        openPopup(this.window, "./FramePaper.html", "",
+        openPopup(this.window, new URL("./FramePaper.html", import.meta.url).href, "",
                 "scrollbars,resizable,width=500,height=500",
                 this, (ev) => {
             const doc = ev.target;

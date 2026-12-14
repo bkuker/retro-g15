@@ -28,30 +28,20 @@
 </head>
 
 <body>
-<div id=VersionDiv>
-    <img id=RetroG15Logo src="./resources/retro-g15-Logo.png" alt="retro-G15 Logo">
+    <style>
+        /* The Start/Configure buttons are disabled while the emulator is loading and
+        running (it now starts itself), so hide them then. They reappear only after
+        power-off, when the buttons are re-enabled and a restart is possible. */
+        #CenteredBody:has(#StartUpBtn[disabled]) {
+            visibility: hidden}
+    </style>
     <div id=EmulatorVersion>?.??</div>
-</div>
-<h1>Bendix G-15 Emulator</h1>
-<hr>
-<table id=InfoTable>
-<tr>
-    <td><a href="https://github.com/pkimpel/retro-g15/" target="_blank">
-        Open-Source Project</a>
-    <td id=StatusMsg>
-    <td class=rj><a href="http://retro-emulation.blogspot.com/" target="_blank">Project Blog</a>
-<tr>
-    <td><a href="https://github.com/pkimpel/retro-g15/wiki/" target="_blank">
-        Project Wiki</a>
-    <td>&nbsp;
-    <td>&nbsp;
-</table>
+
+
+
 
 <div id=CenteredBody>
-    <img id=G15Image src="./resources/huskey-g15-350.jpg"
-         title="Harry Huskey and his personal Bendix G-15"
-         alt="Harry Huskey and his personal Bendix G-15">
-    <br>
+
     <button id=StartUpBtn DISABLED title="Click to start the emulator">
         Start the Emulator
     </button>
@@ -62,9 +52,6 @@
 
     <div id=ConfigMsg>&nbsp;</div>
 
-    <div id=PageFooter>
-        <i>(Caution: Closing this window, minimizing it, or placing the page on a non-active tab may cause the emulator to run very slowly)</i>
-    </div>
 </div>
 
 <audio id=SystemBell preload=auto

@@ -39,7 +39,7 @@ class Sound {
     this.audioCtx = new AudioContext();
     this.gainNode = this.audioCtx.createGain();
     this.gainNode.connect(this.audioCtx.destination);
-    await this.audioCtx.audioWorklet.addModule("SoundWorklet.js");
+    await this.audioCtx.audioWorklet.addModule(new URL("./SoundWorklet.js", import.meta.url).href);
     this.workletNode = new AudioWorkletNode(
       this.audioCtx,
       "SoundWorklet",
