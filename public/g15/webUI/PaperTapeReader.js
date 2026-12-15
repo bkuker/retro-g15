@@ -63,7 +63,7 @@ class PaperTapeReader {
 
     // Static properties
 
-    static averageSpeed = 250;          // frames/sec
+    static averageSpeed = 2500;          // frames/sec
     static framesPerInch = 10;          // frame pitch on the tape
     static midpointDiameter = 3.6;      // spool diameter at midpoint of max-length tape, in
     static startStopFrames = 35;        // 3.5 inches of tape

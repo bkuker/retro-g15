@@ -1,12 +1,22 @@
 <script setup lang="ts">
 import RetroG15 from "./RetroG15.vue";
 import DiagPanel from "./DiagPanel.vue";
+import Editor from "./Editor.vue";
+
+import example from '../assets/fib.asm?raw';
+import { ref } from "vue";
+
+let source = ref(example);
+
 </script>
 
 <template>
   <div class="layout">
     <RetroG15 class="emulator" />
     <div class="editor">
+      <Editor v-model="source" :current-line="15"/>
+    </div>
+    <div class="diag">
       <DiagPanel/>
     </div>
   </div>
@@ -21,13 +31,18 @@ body {
 <style scoped>
 .layout {
   display: grid;
-  grid-template-columns: 648px 1fr;
+  grid-template-columns: 648px 740px;
+  grid-template-rows: 1fr 536px;
+  grid-template-areas: 
+    "emulator editor"
+    "emulator diag";
   height: 100dvh;
 }
 
 /* Override the host's body-derived margin and 100vh minimum so it fills
    exactly its grid cell instead of overflowing the page. */
 .emulator {
+  grid-area: emulator;
   margin: 0;
   min-height: 0;
   height: 100%;
@@ -35,7 +50,12 @@ body {
 }
 
 .editor {
+  grid-area: editor;
   min-width: 0;   /* lets the column shrink instead of forcing a horizontal scroll */
   overflow: auto;
+}
+
+.diag {
+  grid-area: diag;
 }
 </style>

@@ -1,5 +1,6 @@
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
+import { nodePolyfills } from 'vite-plugin-node-polyfills'
 import vue from "@vitejs/plugin-vue";
 
 export default defineConfig({
@@ -8,7 +9,15 @@ export default defineConfig({
     outDir: "docs",
     emptyOutDir: true,
   },
-  plugins: [vue()],
+  plugins: [
+    vue(),
+    nodePolyfills({
+        include: ['assert'],
+        globals: {
+            process: true
+        }
+    })
+  ],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

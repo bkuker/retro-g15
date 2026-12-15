@@ -11,7 +11,7 @@
     "verbatimModuleSyntax": true,
     "noUncheckedIndexedAccess": false,
 
-    "lib": ["ES2023"],
+    "lib": ["ES2023", "DOM"],
     "types": [],
 
     "allowJs": true,

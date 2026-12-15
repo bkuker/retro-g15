@@ -71,7 +71,7 @@ onBeforeUnmount(() => {
   holder.append(...host.value.childNodes)
   document.body.appendChild(holder)
   shutDown()
-  setTimeout(cleanup, 5000)
+  setTimeout(cleanup, 100)
 })
 </script>
 
