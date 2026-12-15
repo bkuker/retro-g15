@@ -27,6 +27,8 @@ import {Sound} from "./Sound.js";
 
 let currentContext = null;              // context of the most recently loaded emulator
 
+let pti = "";
+
 function getG15Context() {
     /* Returns the current emulator context (processor, devices, controlPanel, ...),
     so that components outside this page script can attach to the running emulator */
@@ -34,7 +36,7 @@ function getG15Context() {
     return currentContext;
 }
 
-let globalLoad = (ev) => {
+let globalLoad = () => {
     const config = new SystemConfig();  // system configuration object
     let diagPanel = null;               // handle for the diagnostic panel
     let statusMsgTimer = 0;             // status message timer control cookie
@@ -130,7 +132,7 @@ let globalLoad = (ev) => {
             context.devices.plotter = new Plotter(context);
         }
 
-        context.devices.paperTapeReader.preload();      // preload the PPR image
+        context.devices.paperTapeReader.preload(pti);      // preload the PPR image
         context.processor.powerUp();
         context.controlPanel.enablePanel();
         document.dispatchEvent(new CustomEvent("g15-started", {detail: context}));
@@ -258,5 +260,10 @@ let globalLoad = (ev) => {
         }
     };
 }; // globalLoad
+
+export function setPti(p){
+    pti = p;
+    console.log(pti);
+}
 
 export {globalLoad as mountG15, getG15Context};

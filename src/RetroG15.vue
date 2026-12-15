@@ -1,14 +1,29 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref } from 'vue'
+import { onMounted, onBeforeUnmount, ref, defineProps, watch } from 'vue'
 
 // Emulator files live in public/g15/{emulator,webUI}/ (siblings, as in the repo)
 const BASE = new URL(`${import.meta.env.BASE_URL}g15/webUI/`, location.href)
 
 const host = ref<HTMLElement>()
 const styles: HTMLStyleElement[] = []
+let mod;
 let holder: HTMLElement | null = null
 let shutDown: (() => void) | null = null
 let disposed = false
+
+const props = defineProps<{
+  pti: string;
+}>();
+
+watch(
+  () => props.pti,
+  (newPti) => {
+    shutDown();
+    console.log("ok");
+    mod.setPti(newPti);
+    shutDown = mod.mountG15();
+  }
+)
 
 // Common.css / G15.css style HTML, BODY, BUTTON, etc. directly, which would restyle
 // the whole app. Retarget those selectors at the host and make url()s absolute.
@@ -51,9 +66,10 @@ onMounted(async () => {
   host.value!.innerHTML = doc.body.innerHTML
 
   // Plain dynamic import straight from public/ (Vite must not process it)
-  const mod = await import(/* @vite-ignore */ new URL('G15.js', BASE).href)
+  mod = await import(/* @vite-ignore */ new URL('G15.js', BASE).href)
   if (disposed) { return }
-  shutDown = mod.mountG15()
+  mod.setPti(props.pti);
+  shutDown = mod.mountG15(props.pti)
 })
 
 onBeforeUnmount(() => {
@@ -73,6 +89,8 @@ onBeforeUnmount(() => {
   shutDown()
   setTimeout(cleanup, 100)
 })
+
+
 </script>
 
 <template>

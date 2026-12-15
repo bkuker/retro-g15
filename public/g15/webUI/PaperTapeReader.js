@@ -57,7 +57,6 @@ export {PaperTapeReader};
 
 import * as Util from "../emulator/Util.js";
 import * as IOCodes from "../emulator/IOCodes.js";
-import * as PPRTapeImage from "./resources/PPRTapeImage.js";
 
 class PaperTapeReader {
 
@@ -420,14 +419,14 @@ class PaperTapeReader {
     }
 
     /**************************************/
-    preload() {
+    preload(pti = "") {
         /* Preloads the tape buffer with the PPR tape image and sets the reader
         ready, as if the image had been loaded by the user from a file */
 
-        this.prepareBuffer(PPRTapeImage.pprTapeImage.length);
-        this.loadAsPTI(PPRTapeImage.pprTapeImage);
+        this.prepareBuffer(pti.length);
+        this.loadAsPTI(pti);
         this.bufIndex = 0;
-        this.bufLength = PPRTapeImage.pprTapeImage.length;
+        this.bufLength = pti.length;
         this.setBlockNr(0);
         this.$$("PRTapeSupplyBar").value = this.bufLength;
         this.$$("PRTapeSupplyBar").max = this.bufLength;
