@@ -66,7 +66,7 @@ export function pti(text: string) {
     let line: ASM.Loc[] = [];
     for (let cmd of program.filter((o: any): o is ASM.Loc => typeof o.l === "number")) {
       if (line[cmd.l] != undefined) {
-        throw `Location ${cmd.l} duplicated. Lines ${line[cmd.l].sourceLineNumber} & ${cmd.sourceLineNumber}`;
+        throw {line: cmd.sourceLineNumber, message: `Location ${cmd.l} duplicated. Lines ${line[cmd.l].sourceLineNumber} & ${cmd.sourceLineNumber}`};
       }
       line[cmd.l] = cmd;
     }

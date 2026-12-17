@@ -1,6 +1,6 @@
 import * as util from "./conversionUtils";
 import { type Numbers as N } from "./AsmTypes";
-import assert from "assert";
+import assert from "./assert";
 
 function lineToTape(lineWords: N.word[], elideZeros = true): string {
     /**
@@ -73,12 +73,12 @@ function tapeToWords(tapeBlock: string): N.word[] {
         for (let hd of line) {
             bin += parseInt(hd, 16).toString(2).padStart(4, "0");
         }
-        assert.equal(bin.length, 116, "Wrong number of bits in line");
+        assert(bin.length == 116, "Wrong number of bits in line");
 
         //Each 116 bits of tape is four 29-bit words
         let bWords = bin.match(/.{1,29}/g)!;
 
-        assert(bWords.length == 4);
+        assert(bWords.length == 4, "Bad word length");
 
         let words = bWords.map(b => parseInt(b, 2)) as N.word[];
 
@@ -110,7 +110,7 @@ function ptiToPtr(pti: string) {
     function reverse(n: number): number {
         let bin = n.toString(2);
         bin = bin.padStart(5, "0");
-        assert(bin.length == 5);
+        assert(bin.length == 5, "bad length");
         bin = bin.split("").reverse().join("");
         let v = parseInt(bin, 2);
         return v;

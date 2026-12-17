@@ -2,16 +2,31 @@
 import RetroG15 from "./RetroG15.vue";
 import DiagPanel from "./DiagPanel.vue";
 import Editor from "./Editor.vue";
-import { pti as sourceToPTI } from "@lib/assembler.ts";
+import { pti as sourceToPTI, resolve as resolveSource } from "@lib/assembler.ts";
 
 import example from '../assets/fib.asm?raw';
-import { ref, computed } from "vue";
+import { ref, watch } from "vue";
 
-let source = ref(example);
+let source = ref<string>(example);
+const pti = ref<string>("")
+const errors = ref<Array<{ line: number, message: string }>>([]);
 
-const pti = computed(()=>{
-  return sourceToPTI(source.value);
-});
+
+
+watch(
+  source,
+  (newSource) => {
+    try {
+      pti.value = resolveSource(newSource);
+      errors.value = [];
+    } catch (e) {
+      console.log(e);
+      pti.value = "";
+      errors.value = [e];
+    }
+  },
+  { immediate: true }
+)
 
 </script>
 
@@ -19,10 +34,10 @@ const pti = computed(()=>{
   <div class="layout">
     <RetroG15 class="emulator" :pti="pti" />
     <div class="editor">
-      <Editor v-model="source" :current-line="15"/>
+      <Editor v-model="source" :errors="errors" />
     </div>
     <div class="diag">
-      <DiagPanel/>
+      <DiagPanel />
     </div>
     <div class="pti">{{ pti }}</div>
   </div>
@@ -39,7 +54,7 @@ body {
   display: grid;
   grid-template-columns: 648px 740px 1fr;
   grid-template-rows: 1fr 536px;
-  grid-template-areas: 
+  grid-template-areas:
     "emulator editor pti"
     "emulator diag pti";
   height: 100dvh;
@@ -63,7 +78,8 @@ body {
 
 .editor {
   grid-area: editor;
-  min-width: 0;   /* lets the column shrink instead of forcing a horizontal scroll */
+  min-width: 0;
+  /* lets the column shrink instead of forcing a horizontal scroll */
   overflow: auto;
 }
 

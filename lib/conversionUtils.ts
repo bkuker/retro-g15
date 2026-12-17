@@ -1,5 +1,5 @@
 import {type Numbers as N } from "./AsmTypes";
-import assert from "assert";
+import assert from "./assert";
 
 function validateWord( w : N.word ){
     assert( w >= 0, "Words can't be negative " + w);
@@ -20,7 +20,7 @@ export function g15SignedHex(w: N.word): N.signedG15Hex {
     let sign = w & 1;   //Extract sign bit
     let val = w >> 1;   //Extract absolute value
     let hex = g15Hex(val as N.word);
-    assert(hex.startsWith("0"));
+    assert(hex.startsWith("0"), `Hex value "${hex}" does not start with 0 processing word ${w} as signed hex.`);
     hex = hex.substring(1) as N.g15Hex;
     return ((sign ? "-" : "+") + hex) as N.signedG15Hex;
 }
@@ -151,6 +151,6 @@ export function intToG15Dec(v: number): N.g15Dec {
     } else if (v >= 150 && v < 160) {
         ret = "z" + (v - 150);
     }
-    assert(ret.length == 2);
+    assert(ret.length == 2, `Number "${v}" can not be converted to g15 Decimal.`);
     return ret as N.g15Dec;
 }

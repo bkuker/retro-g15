@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import { computed, watch } from "vue";
 import CodeMirror from "vue-codemirror6";
+import { setDiagnostics, type Diagnostic } from "@codemirror/lint";
 import { EditorView, Decoration } from "@codemirror/view";
 import { g15 } from "./g15-lang";
 
@@ -9,8 +10,20 @@ const props = defineProps<{
   modelValue: string;
   /** Current instruction, 1-based line number */
   currentLine?: number | null;
-  errors?: Array<{line: number, message: string}>;
+  errors?: Array<{ line: number, message: string }>;
 }>();
+
+watch(() => props.errors, (es) => {
+  view?.dispatch(setDiagnostics(view.state, es?.map(e => {
+    const line = view.state.doc.line(e.line);
+    return {
+      from: line.from,
+      to: line.to,
+      message: e.message,
+      severity: "error"
+    }
+  }) || []));
+});
 
 const emit = defineEmits<{ (e: "update:modelValue", value: string): void }>();
 
@@ -51,15 +64,8 @@ watch(
 </script>
 
 <template>
-  <CodeMirror
-    class="editor"
-    basic
-    :lang="g15"
-    :extensions="extensions"
-    :model-value="modelValue"
-    @update:model-value="emit('update:modelValue', $event)"
-    @ready="view = $event.view"
-  />
+  <CodeMirror class="editor" basic :lang="g15" :extensions="extensions" :model-value="modelValue"
+    @update:model-value="emit('update:modelValue', $event)" @ready="view = $event.view" />
 </template>
 
 <style scoped>

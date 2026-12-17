@@ -12,7 +12,6 @@ export default defineConfig({
   plugins: [
     vue(),
     nodePolyfills({
-        include: ['assert'],
         globals: {
             process: true
         }
