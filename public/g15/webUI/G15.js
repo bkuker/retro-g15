@@ -26,7 +26,7 @@ import {Typewriter} from "./Typewriter.js";
 import {Sound} from "./Sound.js";
 
 let currentContext = null;              // context of the most recently loaded emulator
-
+let cancelled;
 let pti = "";
 
 function getG15Context() {
@@ -40,7 +40,7 @@ let globalLoad = () => {
     const config = new SystemConfig();  // system configuration object
     let diagPanel = null;               // handle for the diagnostic panel
     let statusMsgTimer = 0;             // status message timer control cookie
-    let cancelled = false;              // true if shut down before configuration finished loading
+     cancelled = false;              // true if shut down before configuration finished loading
 
     const context = {
         $$,
@@ -162,10 +162,6 @@ let globalLoad = () => {
 
         document.dispatchEvent(new CustomEvent("g15-stopping", {detail: context}));
         closeDiagPanel();
-        $$("G15Logo").removeEventListener("dblclick", openDiagPanel, false);
-        $$("StartUpBtn").disabled = false;
-        $$("StartUpBtn").focus();
-        $$("ConfigureBtn").disabled = false;
         config.flush();
 
         if (processor.poweredOn) {
@@ -238,11 +234,6 @@ let globalLoad = () => {
 
             configReporter(msg);
             context.controlPanel = new ControlPanel(context);
-            $$("StartUpBtn").disabled = false;
-            $$("StartUpBtn").addEventListener("click", systemStartup, false);
-            $$("StartUpBtn").focus();
-            $$("ConfigureBtn").disabled = false;
-            $$("ConfigureBtn").addEventListener("click", configureSystem, false);
 
             //$$("StatusMsg").textContent = "??";
             //clearStatusMsg(30);
@@ -261,6 +252,16 @@ let globalLoad = () => {
     };
 }; // globalLoad
 
+export function restart(){
+    if ( currentContext ){
+            if (currentContext.processor) {
+            currentContext.systemShutDown();
+        } else {
+            cancelled = true;
+        }
+    }
+    globalLoad();
+}
 export function setPti(p){
     pti = p;
     console.log(pti);

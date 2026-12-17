@@ -9,6 +9,7 @@ const props = defineProps<{
   modelValue: string;
   /** Current instruction, 1-based line number */
   currentLine?: number | null;
+  errors?: Array<{line: number, message: string}>;
 }>();
 
 const emit = defineEmits<{ (e: "update:modelValue", value: string): void }>();

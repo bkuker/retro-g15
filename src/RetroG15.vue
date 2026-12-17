@@ -8,7 +8,7 @@ const host = ref<HTMLElement>()
 const styles: HTMLStyleElement[] = []
 let mod;
 let holder: HTMLElement | null = null
-let shutDown: (() => void) | null = null
+
 let disposed = false
 
 const props = defineProps<{
@@ -18,10 +18,8 @@ const props = defineProps<{
 watch(
   () => props.pti,
   (newPti) => {
-    shutDown();
-    console.log("ok");
     mod.setPti(newPti);
-    shutDown = mod.mountG15();
+    mod.restart();
   }
 )
 
@@ -69,26 +67,11 @@ onMounted(async () => {
   mod = await import(/* @vite-ignore */ new URL('G15.js', BASE).href)
   if (disposed) { return }
   mod.setPti(props.pti);
-  shutDown = mod.mountG15(props.pti)
+  mod.restart();
+
 })
 
-onBeforeUnmount(() => {
-  disposed = true
-  if (!shutDown || !host.value) {
-    cleanup()
-    return
-  }
-  // The emulator's shutdown is asynchronous (stops the processor, then a ~2s
-  // power-down timer) and looks elements up by id, so keep its DOM alive in a
-  // hidden holder after Vue removes the component.
-  holder = document.createElement('div')
-  holder.className = 'g15-host'
-  holder.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none'
-  holder.append(...host.value.childNodes)
-  document.body.appendChild(holder)
-  shutDown()
-  setTimeout(cleanup, 100)
-})
+
 
 
 </script>
