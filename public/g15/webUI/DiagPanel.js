@@ -284,6 +284,8 @@ class DiagPanel {
         this.runTime.textContent = ((rt-this.runTimeOffset)/1000).toFixed(2);
         this.wordTimes.textContent = wt;
 
+        document.body.dispatchEvent(new CustomEvent("pc-update" ,{detail: {line: p.CD.intVal, loc: p.cmdLoc.intVal}}));
+
         this.drumLoc.updateFromRegister(drum.L);
         this.CDReg.updateFromRegister(p.CD);
         this.cmdLoc.updateFromRegister(p.cmdLoc);

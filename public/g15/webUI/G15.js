@@ -263,8 +263,8 @@ export function restart(){
     globalLoad();
 }
 export function setPti(p){
+    console.log("g15 pti set", p);
     pti = p;
-    console.log(pti);
 }
 
 export {globalLoad as mountG15, getG15Context};

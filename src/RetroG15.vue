@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref, defineProps, watch } from 'vue'
+import { onMounted, onBeforeUnmount, ref, defineProps, watch, defineEmits } from 'vue'
 
 // Emulator files live in public/g15/{emulator,webUI}/ (siblings, as in the repo)
 const BASE = new URL(`${import.meta.env.BASE_URL}g15/webUI/`, location.href)
@@ -14,6 +14,8 @@ let disposed = false
 const props = defineProps<{
   pti: string;
 }>();
+
+const emit = defineEmits(["pc"]);
 
 watch(
   () => props.pti,
@@ -41,6 +43,11 @@ function cleanup() {
 }
 
 onMounted(async () => {
+  document.body.addEventListener('pc-update', (event) => {
+    emit("pc", event.detail);
+  });
+
+
   // G15.html itself stays untouched; we read it as the source of truth
   const html = await (await fetch(new URL('G15.html', BASE))).text()
   if (disposed) { return }

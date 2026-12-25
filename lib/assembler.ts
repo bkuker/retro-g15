@@ -29,13 +29,18 @@ import numberTrack from "./numberTrack.js";
 import { preprocess, blockChop } from "./Preprocess";
 import { MinimalAdder } from "./MinimalAdder";
 
-export function resolve(text: string): string {
-  let lines = [];
+
+export function pti(text: string) {
   let blocks: ASM.Line[][] = blockChop(preprocess("web.asm", text));
+  let lines = [];
+  let pti = numberTrack + "\n\n";
+  let locToLine = new Map<number, number>();
+
   for (let b = 0; b < blocks.length; b++) {
     //TODO Deal with line number
     let program: ASM.Line[] = parseAsmProgram(blocks[b]);
 
+    //Build Resolved
     if (b != 0) {
       lines.push("<BLOCK>");
     }
@@ -49,18 +54,13 @@ export function resolve(text: string): string {
         lines.push(l.rawText);
       }
     }
-  }
-  return lines.join("\n");
-}
 
-export function pti(text: string) {
-  let blocks: ASM.Line[][] = blockChop(preprocess("web.asm", text));
-
-  let pti = numberTrack + "\n\n";
-
-  for (let b = 0; b < blocks.length; b++) {
-    //TODO Deal with line number
-    let program: ASM.Line[] = parseAsmProgram(blocks[b]);
+    //Fill map
+    for (let l of program) {
+      if ( ASM.isLoc(l) ){
+        locToLine.set(l.l, l.sourceLineNumber);
+      }
+    }
 
     //Order the program by location (Constants and Instructions only)
     let line: ASM.Loc[] = [];
@@ -124,5 +124,9 @@ export function pti(text: string) {
 
   let header = "";
 
-  return pti;
+  return {
+    pti,
+    resolved: lines.join("\n"),
+    locToLine
+  };
 }

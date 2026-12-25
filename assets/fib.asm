@@ -8,8 +8,6 @@
 .31 +1                   B
 .32 +0                   C
 
-.32 0
-
 # Print value A to typewriter
 .04 .  .30.05.1.00.28   0.30 -> ARc   AR = A
 .05 .  .07.07.0.08.31   Output AR to typewriter

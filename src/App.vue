@@ -8,16 +8,20 @@ import example from '../assets/fib.asm?raw';
 import { ref, watch } from "vue";
 
 let source = ref<string>(example);
-const pti = ref<string>("")
+
 const errors = ref<Array<{ line: number, message: string }>>([]);
+let currentLine = ref(NaN);
 
+let res = ref();
 
+const pti = ref<string>("")
+let locToLine = ref(null);
 
 watch(
   source,
   (newSource) => {
     try {
-      pti.value = resolveSource(newSource);
+      res.value = sourceToPTI(newSource);
       errors.value = [];
     } catch (e) {
       console.log(e);
@@ -32,14 +36,15 @@ watch(
 
 <template>
   <div class="layout">
-    <RetroG15 class="emulator" :pti="pti" />
+    <RetroG15 class="emulator" :pti="res.pti" @pc="e => currentLine = res.locToLine.get(e.loc)" />
     <div class="editor">
-      <Editor v-model="source" :errors="errors" />
+      <Editor v-model="source" :current-line="currentLine" :errors="errors" />
     </div>
     <div class="diag">
       <DiagPanel />
     </div>
-    <div class="pti">{{ pti }}</div>
+    <div class="resolved">{{ res.resolved }}</div>
+    <div class="pti">{{ res.pti }}</div>
   </div>
 </template>
 
@@ -52,11 +57,11 @@ body {
 <style scoped>
 .layout {
   display: grid;
-  grid-template-columns: 648px 740px 1fr;
+  grid-template-columns: 648px 1fr 500px 300px;
   grid-template-rows: 1fr 536px;
   grid-template-areas:
-    "emulator editor pti"
-    "emulator diag pti";
+    "emulator editor resolved pti"
+    "emulator editor diag diag";
   height: 100dvh;
 }
 
@@ -74,6 +79,18 @@ body {
   grid-area: pti;
   white-space: pre;
   font-family: monospace;
+  overflow: auto;
+  padding-left: 10px;
+  border: 1px solid black;
+}
+
+.resolved {
+  grid-area: resolved;
+  white-space: pre;
+  font-family: monospace;
+  overflow: auto;
+  border: 1px solid black;
+  padding-left: 10px;
 }
 
 .editor {
@@ -85,5 +102,7 @@ body {
 
 .diag {
   grid-area: diag;
+  background-color: #FFD;
+    border: 1px solid black;
 }
 </style>
