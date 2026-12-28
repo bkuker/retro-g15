@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>retro-g15 Emulator</title>
+<!--
+/***********************************************************************
+* retro-g15/webUI G15.html
+************************************************************************
+* Copyright (c) 2021, Paul Kimpel.
+* Licensed under the MIT License, see
+*       http://www.opensource.org/licenses/mit-license.php
+************************************************************************
+* Bendix G-15 emulator home page.
+************************************************************************
+* 2021-11-30  P.Kimpel
+*   Original version, from ElectroData-205 D205.html.
+***********************************************************************/
+-->
+<meta name="Author" content="Paul Kimpel">
+<meta http-equiv="Content-Script-Type" content="text/javascript">
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link id=defaultStyleSheet rel=stylesheet type="text/css" href="Common.css">
+<link id=homeStyleSheet rel=stylesheet type="text/css" href="G15.css">
+
+<script type=module src="./G15.js"></script>
+
+</head>
+
+<body>
+    <style>
+        /* The Start/Configure buttons are disabled while the emulator is loading and
+        running (it now starts itself), so hide them then. They reappear only after
+        power-off, when the buttons are re-enabled and a restart is possible. */
+        #CenteredBody:has(#StartUpBtn[disabled]) {
+            visibility: hidden}
+    </style>
+    <div id=EmulatorVersion>?.??</div>
+
+
+
+
+<div id=CenteredBody>
+
+    <button id=StartUpBtn DISABLED title="Click to start the emulator">
+        Start the Emulator
+    </button>
+    &nbsp;&nbsp;&nbsp;
+    <button id=ConfigureBtn DISABLED title="Click to configure the system">
+        Configure System
+    </button>
+
+    <div id=ConfigMsg>&nbsp;</div>
+
+</div>
+
+<audio id=SystemBell preload=auto
+       src="resources/bell.mp3" type="audio/mpeg"></audio>
+<audio id=SystemClick preload=auto
+       src="resources/click1.mp3" type="audio/mpeg"></audio>
+
+<!-- Front panel overlay -->
+
+<div id=FrontPanel tabindex=-1>         <!-- tabindex allows the div to receive focus -->
+    <div id=ControlPanelFrame>
+
+        <div id=PaperTapePanel>
+            <div id=PaperTapePunch>
+                <div id=PTCaption class=caption>PUNCH</div>
+                <input id=PTView type=text READONLY>
+                <div id=PTUnloadCaption class=caption>UNLOAD</div>
+                <div id=PTUnloadBtn class=blackButton3></div>
+                <div id=PTMenu>
+                    <button id=PTPunchRunBtn type=button
+                            title="Punch blank tape leader">Punch<br>Run</button>&nbsp;
+                    <button id=PTSavePTIBtn type=button
+                            title="Save as .pti format (text)"
+                            >Save<br>PTI</button>&nbsp;
+                    <button id=PTSavePTBtn type=button
+                            title="Save as .pt format (binary)"
+                            >Save<br>PT</button>&nbsp;
+                    <button id=PTSavePTRBtn type=button
+                            title="Save as .ptr format (binary reversed)"
+                            >Save<br>PTR</button>&nbsp;
+                    <button id=PTExtractBtn type=button
+                            title="Extraact tape image as text to a new window"
+                            >Extract</button>&nbsp;
+                    <button id=PTClearBtn type=button>Clear</button>&nbsp;
+                    <button id=PTCloseBtn type=button>Close</button>
+                </div>
+            </div>
+
+            <div id=PaperTapeReader>
+                <div id=PRCaption class=caption>READER</div>
+
+                <div id=PRRewindCaption class=caption>REWIND</div>
+                <select id=PRFormatSelect>
+                    <option value=Auto selected>Auto
+                    <option value=.pti         >.pti
+                    <option value=.ptr         >.ptr
+                    <option value=.pt          >.pt
+                </select>
+                <input id=PRFileSelector type=file size=40 multiple>
+                <div id=PRRewindBtn class=blackButton3></div>
+                <div id=PRUnloadCaption class=caption>UNLOAD</div>
+                <div id=PRUnloadBtn class=blackButton3></div>
+                <meter id=PRTapeSupplyBar min=0 max=100 value=0
+                       title="Tape Buffer Remaining"></meter>
+                <div id=PRBlockNrDiv>
+                    Block #<span id=PRBlockNr>0</span>
+                </div>
+            </div>
+        </div>
+
+        <div id=ControlPanel>
+            <div id=CharacteristicReg></div>
+            <div id=SourceReg class=registerRoundedBorder></div>
+
+            <div id=CmdLineReg></div>
+            <div id=DestReg class=registerRoundedBorder></div>
+
+            <div id=IOReg class=registerRoundedBorder></div>
+
+            <div id=G15Version class="caption"
+                 title="Double-click to toggle tracing">?.?</div>
+        </div>
+
+        <div id=PowerPanel>
+            <div id=PowerOffBtn class=redButton1 title="DOUBLE-click to shut down the emulator">&nbsp;</div>
+            <div id=PowerOffBtnCaption class=caption>OFF</div>
+
+            <div id=DCPowerLampCaption class=caption>DC</div>
+            <div id=DCPowerLampFX class=redLamp></div>
+
+            <div id=ReadyLampCaption class=caption>READY</div>
+
+            <div id=ResetBtn class=greenButton1 title="Click to start the emulator">&nbsp;</div>
+            <div id=ResetBtnCaption class=caption>RESET</div>
+
+            <img id=G15Logo src="./resources/G-15-logo-3B413D.jpg" alt="Bendix G-15 logo">
+        </div>
+
+    </div>
+
+    <div id=TypewriterSwitchPanel>
+        <label id=EnableSwitchCaption for=EnableSwitchOff>ENABLE</label>
+        <div id=EnableSwitchSet>
+            <label for=EnableSwitchOn>ON</label>
+            <input id=EnableSwitchOn name=EnableSwitch type=radio value=1>
+            <input id=EnableSwitchOff name=EnableSwitch type=radio value=0 checked>
+        </div>
+
+        <label id=PunchSwitchCaption for=PunchSwitchOff>PAPER TAPE</label>
+        <div id=PunchSwitchSet>
+            <label for=PunchSwitchOn>PUNCH</label>
+            <input id=PunchSwitchOn name=PunchSwitch type=radio value=1>
+            <input id=PunchSwitchOff name=PunchSwitch type=radio value=0 checked>
+            <input id=PunchSwitchRewind name=PunchSwitch type=radio value=2>
+            <label for=PunchSwitchRewind>REWIND</label>
+        </div>
+
+        <label id=ComputeSwitchCaption for=ComputeSwitchOff>COMPUTE</label>
+        <div id=ComputeSwitchSet>
+            <label for=ComputeSwitchBP>BP</label>
+            <input id=ComputeSwitchBP name=ComputeSwitch type=radio value=2>
+            <input id=ComputeSwitchOff name=ComputeSwitch type=radio value=0 checked>
+            <input id=ComputeSwitchGo name=ComputeSwitch type=radio value=1>
+            <label for=ComputeSwitchGo>GO</label>
+        </div>
+    </div>
+
+    <div id=TypewriterOutput>
+        <div id=TypewriterPaperDiv>
+            <iframe id=TypewriterPaper src="./FramePaper.html">
+            </iframe>
+            <!-- div id=TypewriterPaper class=paper>&nbsp;</div -->
+            <img id=TypewriterMenuIcon src="./resources/icons8-menu-24.png"
+                 alt="Menu icon" title="Click to open menu">
+
+            <div id=TypewriterMenu>
+                <button id=TypewriterExtractBtn type=button>Extract</button>&nbsp;
+                <button id=TypewriterPrintBtn type=button>Print</button>&nbsp;
+                <button id=TypewriterSaveBtn type=button>Save</button>&nbsp;
+                <button id=TypewriterClearBtn type=button>Clear</button>&nbsp;
+                <button id=TypewriterCloseBtn type=button>Close</button>
+            </div>
+
+            <div id=TypeOMaticPanel>
+                Type-O-Matic Buffer<br>
+                <meter id=TypeOMaticMeterBar min=0 max=100 value=0
+                       title="Paste Buffer Remaining"></meter><br>
+                <div class=center>
+                    <button id=TypeOMaticPauseBtn type=button>Pause</button>&nbsp;&nbsp;&nbsp;
+                    <button id=TypeOMaticClearBtn type=button>Clear</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,304 @@
+/***********************************************************************
+* G15/webUI DiagPanel.css
+************************************************************************
+* Copyright (c) 2021, Paul Kimpel.
+* Licensed under the MIT License, see
+*       http://www.opensource.org/licenses/mit-license.php
+************************************************************************
+* Bendix G-15 emulator diagnostic control panel style sheet.
+************************************************************************
+* 2021-12-28  P.Kimpel
+*   Original version.
+***********************************************************************/
+
+BODY {
+    width:              calc(100% - 24px);
+    margin:             0;
+    padding:            4px;
+    background-color:   #FFD}
+
+DIV.diagCaption {
+    position:           absolute;
+    height:             1em;
+    font-size:          12px;
+    font-weight:        bold}
+
+DIV.diagRegister {
+    position:           absolute;
+    height:             14px;
+    border:             1px solid #333}
+
+DIV.diagLampBox {
+    position:           absolute;
+    height:             12px;
+    width:              14px;
+    border:             1px solid #333}
+
+DIV.diagLamp {
+    position:           absolute;
+    z-index:            1;
+    width:              4px;
+    height:             6px;
+    border:             1px solid #666;
+    background-color:   #EEE}
+DIV.diagLit1 {
+    background-color:   #F003}
+DIV.diagLit2 {
+    background-color:   #F006}
+DIV.diagLit3 {
+    background-color:   #F009}
+DIV.diagLit4 {
+    background-color:   #F00C}
+DIV.diagLit5 {
+    background-color:   #F00E}
+DIV.diagLit {
+    background-color:   #F00}
+
+DIV.diagLampTopCaption {
+    position:           absolute;
+    top:                calc(-1.5em - 3px);
+    font-size:          10px;
+    font-weight:        bold;
+    text-align:         center;
+    left:               calc(50% - 32px);
+    width:              64px}
+DIV.diagLampBottomCaption {
+    position:           absolute;
+    bottom:             calc(-1.5em - 3px);
+    font-size:          10px;
+    font-weight:        bold;
+    text-align:         center;
+    left:               calc(50% - 16px);
+    width:              32px}
+
+DIV.diagCaptionCenter {
+    position:           absolute;
+    top:                -1.5em;
+    font-size:          10px;
+    font-weight:        bold;
+    text-align:         center;
+    width:              100%}
+
+DIV.diagCaptionRight {
+    position:           absolute;
+    top:                -1.5em;
+    font-size:          10px;
+    font-weight:        bold;
+    text-align:         right;
+    width:              100%}
+DIV.diagCaptionRight SPAN:nth-child(2) {
+    position:           absolute;
+    right:              6ch}
+DIV.diagCaptionRight SPAN:nth-child(1) {
+    position:           absolute;
+    left:               6ch}
+
+#HeaderTable {
+    width:              100%}
+#Header {
+    font-weight:        bold}
+
+#DiagPanel {
+    position:           relative;
+    margin-top:         8px}
+
+#ControlDiv {
+    position:           absolute;
+    top:                0;
+    right:              0;
+    width:              100%;
+    height:             30px}
+#DrumLocBox {
+    top:                10px;
+    right:              616px}
+#CDBox {
+    top:                10px;
+    right:              566px}
+#CmdLocBox {
+    top:                10px;
+    right:              476px}
+#RCBox {
+    top:                10px;
+    right:              446px}
+#TRBox {
+    top:                10px;
+    right:              416px}
+#CHBox {
+    top:                10px;
+    right:             128px}
+#CQBox {
+    top:                10px;
+    right:              98px}
+#CGBox {
+    top:                10px;
+    right:              68px}
+#CSBox {
+    top:                10px;
+    right:              38px}
+#FOBox {
+    top:                10px;
+    right:              8px}
+
+#CmdDiv {
+    position:           absolute;
+    top:                32px;
+    right:              0;
+    width:              100%;
+    height:             30px}
+#CmdDisasmBox {
+    position:           absolute;
+    right:              476px;
+    top:                50%;
+    width:              23ch;
+    transform:          translate(0, -50%);
+    text-align:         left;
+    font-family:        Lucida Sans Typewriter, Consolas, Courier New, monospace;
+    font-size:          10pt;
+    padding:            2px;
+    border:             1px solid gray}
+#DIBox {
+    top:                10px;
+    right:              428px}
+#TBox {
+    top:                10px;
+    right:              338px}
+#BPBox {
+    top:                10px;
+    right:              308px}
+#NBox {
+    top:                10px;
+    right:              218px}
+#CBox {
+    top:                10px;
+    right:              178px}
+#SBox {
+    top:                10px;
+    right:              108px}
+#DBox {
+    top:                10px;
+    right:              38px}
+#C1Box {
+    top:                10px;
+    right:              8px}
+
+#ARDiv {
+    position:           absolute;
+    top:                64px;
+    right:              0;
+    width:              100%;
+    height:             30px}
+#ARBox {
+    top:                10px;
+    right:              8px}
+#IPBox {
+    top:                10px;
+    right:              676px}
+
+#IDDiv {
+    position:           absolute;
+    top:                96px;
+    right:              0;
+    width:              100%;
+    height:             30px}
+#ID1Box {
+    top:                10px;
+    right:              354px}
+#ID0Box {
+    top:                10px;
+    right:              8px}
+
+#MQDiv {
+    position:           absolute;
+    top:                128px;
+    right:              0;
+    width:              100%;
+    height:             30px}
+#MQ1Box {
+    top:                10px;
+    right:              354px}
+#MQ0Box {
+    top:                10px;
+    right:              8px}
+
+#PNDiv {
+    position:           absolute;
+    top:                160px;
+    right:              0;
+    width:              100%;
+    height:             30px}
+#PN1Box {
+    top:                10px;
+    right:              354px}
+#PN0Box {
+    top:                10px;
+    right:              8px}
+
+#LineDumpDiv {
+    position:           absolute;
+    top:                228px;
+    left:               8px;
+    right:              16px}
+#LineBtns {
+    display:            flex;
+    align-items:        center;
+    gap:                2px}
+#LineBtns BUTTON {
+    flex:               1;
+    min-width:          0;
+    padding:            1px 0;
+    height:              20px;
+    width: 20px;
+    font-size:          8pt}
+#LineBtns BUTTON[aria-pressed=true] {
+    background-color:   #333;
+    color:              #FFF;
+    font-weight:        bold}
+
+#BPSetDiv {
+    position:           absolute;
+    top:                452px;
+    left:               8px;
+    right:              16px}
+#BPSetLine,
+#BPSetWord {
+    font-size:          8pt;
+    text-align:         center}
+#BPSetDisasm {
+    display:            inline-block;
+    width:              16ch;
+    text-align:         left;
+    vertical-align:     middle;
+    font-family:        Lucida Sans Typewriter, Consolas, Courier New, monospace;
+    font-size:          10pt;
+    padding:            2px;
+    border:             1px solid gray}
+#BPSetCheck {
+    vertical-align:     middle}
+#BPSetCheck[disabled] {
+    background-color:   gray}
+
+#ButtonDiv {
+    position:           absolute;
+    bottom:             8px;
+    left:               8px;
+    right:              180px}
+
+#RPMDiv {
+    position:           absolute;
+    display:            none;
+    bottom:             32px;
+    right:              8px}
+#RPM {
+    text-align:         right}
+
+#AudioDiv {
+    position:           absolute;
+    bottom:             8px;
+    right:              8px}
+
+.dumpText {
+    white-space:        pre;
+    font-family:        Lucida Sans Typewriter, Consolas, Courier New, monospace;
+    font-size:          8pt}
+.error {
+    border:             2px solid red}
