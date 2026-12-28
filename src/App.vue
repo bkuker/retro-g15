@@ -2,7 +2,7 @@
 import RetroG15 from "./RetroG15.vue";
 import DiagPanel from "./DiagPanel.vue";
 import Editor from "./Editor.vue";
-import { pti as sourceToPTI, resolve as resolveSource } from "@lib/assembler.ts";
+import { pti as sourceToPTI } from "@lib/assembler.ts";
 
 import example from '../assets/fib.asm?raw';
 import { ref, watch } from "vue";
@@ -15,8 +15,6 @@ let currentLine = ref(NaN);
 let res = ref();
 
 const pti = ref<string>("")
-let locToLine = ref(null);
-
 watch(
   source,
   (newSource) => {
@@ -25,8 +23,12 @@ watch(
       errors.value = [];
     } catch (e) {
       console.log(e);
-      pti.value = "";
-      errors.value = [e];
+      res.value = {
+        pti: "",
+        locToLine: new Map(),
+        hints: new Map(),
+      };
+      errors.value = [e] as Array<{ line: number, message: string }>;
     }
   },
   { immediate: true }
@@ -38,7 +40,7 @@ watch(
   <div class="layout">
     <RetroG15 class="emulator" :pti="res.pti" @pc="e => currentLine = res.locToLine.get(e.loc)" />
     <div class="editor">
-      <Editor v-model="source" :current-line="currentLine" :errors="errors" />
+      <Editor v-model="source" :current-line="currentLine" :errors="errors" :hints="res.hints"/>
     </div>
     <div class="diag">
       <DiagPanel />
@@ -57,7 +59,7 @@ body {
 <style scoped>
 .layout {
   display: grid;
-  grid-template-columns: 648px 1fr 500px 300px;
+  grid-template-columns: 584px 1fr 420px 260px;
   grid-template-rows: 1fr 536px;
   grid-template-areas:
     "emulator editor resolved pti"
@@ -73,7 +75,9 @@ body {
   min-height: 0;
   height: 100%;
   overflow: auto;
+  zoom: 90%;
 }
+
 
 .pti {
   grid-area: pti;
@@ -104,5 +108,6 @@ body {
   grid-area: diag;
   background-color: #FFD;
     border: 1px solid black;
+    zoom: 90%;
 }
 </style>

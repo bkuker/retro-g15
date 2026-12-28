@@ -42,6 +42,7 @@ class DiagPanel {
 
         this.intervalToken = 0;         // interval timer cancel token
         this.bpSetLoc = null;           // drum location of BPSet word
+        this.dumpLineNr = 0;            // long line currently shown in LineDump
         this.wordTimeOffset = 0;        // drum wordTime offset for display purposes
         this.runTimeOffset = 0;         // drum runTime offset for display purposes
 
@@ -49,7 +50,7 @@ class DiagPanel {
         this.boundResetTiming = this.resetTiming.bind(this);
         this.boundFocusHandler = this.focusHandler.bind(this);
         this.boundShutDown = this.shutDown.bind(this);
-        this.boundDumpLine = this.dumpLine.bind(this);
+        this.boundSelectLine = this.selectLine.bind(this);
         this.boundBPSetChange = this.bpSetChange.bind(this);
         this.boundChangeRPM = this.changeRPM.bind(this);
         this.boundSetAudioLines = (ev) => {
@@ -125,7 +126,6 @@ class DiagPanel {
         const target = ev.target;
 
         switch (target.id) {
-        case "LineNr":
         case "BPSetLine":
         case "BPSetWord":
             setTimeout(() => {          // allow any click to be handled first
@@ -137,31 +137,53 @@ class DiagPanel {
     }
 
     /**************************************/
-    dumpLine() {
-        /* Dumps the currently-specified line to the LineDump <pre> in signed hex */
-        let text = this.$$("LineNr").value.trim().toUpperCase();
-        let lineNr = (text == "MZ" ? 32 : parseInt(text, 10) || 0);
+    buildLineButtons() {
+        /* Creates one button for each long line, 0-19, in the LineBtns row */
+        const row = this.$$("LineBtns");
 
-        switch (true) {
-        case lineNr >= 0 && lineNr < 24:
-        case lineNr == 32:              // MZ (hidden)
-            let drum = this.context.processor.drum;
-            let top = (lineNr < 20 ? Util.longLineSize : Util.fastLineSize);
-            let inc = (lineNr < 20 ? 12 : Util.fastLineSize);
-            let text = "";
+        for (let lineNr=0; lineNr<20; ++lineNr) {
+            const btn = this.doc.createElement("button");
+            btn.type = "button";
+            btn.textContent = lineNr;
+            btn.value = lineNr;
+            btn.setAttribute("aria-pressed", lineNr == this.dumpLineNr);
+            row.appendChild(btn);
+        }
+    }
 
-            for (let x=0; x<top; x+=inc) {
-                text += x.toString().padStart(3, " ");
-                for (let y=0; y<inc; ++y) {
-                    let word = drum.line[lineNr][x+y];
-                    text += ` ${Util.g15SignedHex(word)}`;
-                }
+    /**************************************/
+    selectLine(ev) {
+        /* Click handler for the LineBtns row. Selects the line to be dumped */
+        const target = ev.target;
 
-                text += "\n";
+        if (target.tagName == "BUTTON") {
+            this.dumpLineNr = parseInt(target.value, 10);
+            for (const btn of this.$$("LineBtns").querySelectorAll("button")) {
+                btn.setAttribute("aria-pressed", btn === target);
             }
 
-            this.$$("LineDump").textContent = text;
+            this.dumpLine();
         }
+    }
+
+    /**************************************/
+    dumpLine() {
+        /* Dumps the currently-selected long line to the LineDump <pre> in signed hex */
+        const drum = this.context.processor.drum;
+        const inc = 12;                 // words per output row
+        let text = "";
+
+        for (let x=0; x<Util.longLineSize; x+=inc) {
+            text += x.toString().padStart(3, " ");
+            for (let y=0; y<inc; ++y) {
+                let word = drum.line[this.dumpLineNr][x+y];
+                text += ` ${Util.g15SignedHex(word)}`;
+            }
+
+            text += "\n";
+        }
+
+        this.$$("LineDump").textContent = text;
     }
 
     /**************************************/
@@ -392,8 +414,8 @@ class DiagPanel {
         this.PN0Reg = new DiagRegister(this.$$("PN0Box"), Util.wordBits, true, 0b0111, "PN0Reg_", "PN.0");
 
         this.$$("HeaderTable").addEventListener("dblclick", this.boundResetTiming);
-        this.$$("LineNr").addEventListener("focus", this.boundFocusHandler);
-        this.$$("LineNr").addEventListener("change", this.boundDumpLine);
+        this.buildLineButtons();
+        this.$$("LineBtns").addEventListener("click", this.boundSelectLine);
         this.$$("BPSetLine").addEventListener("focus", this.boundFocusHandler);
         this.$$("BPSetLine").addEventListener("change", this.boundBPSetChange);
         this.$$("BPSetWord").addEventListener("focus", this.boundFocusHandler);
@@ -434,8 +456,10 @@ class DiagPanel {
         /* Closes the panel, unwires its events, and deallocates its resources */
 
         this.$$("HeaderTable").removeEventListener("dblclick", this.boundResetTiming);
-        this.$$("LineNr").removeEventListener("change", this.boundDumpLine);
-        this.$$("LineNr").removeEventListener("focus", this.boundFocusHandler);
+        this.$$("LineBtns").removeEventListener("click", this.boundSelectLine);
+        for (const btn of this.$$("LineBtns").querySelectorAll("button")) {
+            btn.remove();           // embedded markup is reused on reopen
+        }
         this.$$("BPSetLine").removeEventListener("focus", this.boundFocusHandler);
         this.$$("BPSetLine").removeEventListener("change", this.boundBPSetChange);
         this.$$("BPSetWord").removeEventListener("focus", this.boundFocusHandler);

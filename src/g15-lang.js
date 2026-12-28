@@ -192,7 +192,7 @@ export const g15Highlight = HighlightStyle.define([
   { tag: t.meta, color: "#6f42c1" },
   { tag: t.macroName, color: "#b08800" },
   { tag: t.string, color: "#2e7d32" },
-  { tag: t.comment, color: "#6a737d", fontStyle: "italic" },
+  { tag: t.comment, color: "#1d782e", fontStyle: "italic" },
   { tag: breakpointTag, color: "#e5000f", fontWeight: "bold" },
 ]);
 

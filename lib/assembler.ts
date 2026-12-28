@@ -28,6 +28,7 @@ import { ASM, type Numbers as N } from "./AsmTypes";
 import numberTrack from "./numberTrack.js";
 import { preprocess, blockChop } from "./Preprocess";
 import { MinimalAdder } from "./MinimalAdder";
+import { disassembleWord } from "./disassembler.js";
 
 
 export function pti(text: string) {
@@ -35,6 +36,7 @@ export function pti(text: string) {
   let lines = [];
   let pti = numberTrack + "\n\n";
   let locToLine = new Map<number, number>();
+  let hints = new Map<number, string>();
 
   for (let b = 0; b < blocks.length; b++) {
     //TODO Deal with line number
@@ -59,6 +61,8 @@ export function pti(text: string) {
     for (let l of program) {
       if ( ASM.isLoc(l) ){
         locToLine.set(l.l, l.sourceLineNumber);
+        if ( ASM.isInstruction(l))  
+          hints.set(l.sourceLineNumber, disassembleWord(l.word, l.l) );
       }
     }
 
@@ -127,6 +131,7 @@ export function pti(text: string) {
   return {
     pti,
     resolved: lines.join("\n"),
-    locToLine
+    locToLine,
+    hints
   };
 }

@@ -12,6 +12,8 @@ let DiagPanelClass: any = null         // DiagPanel class from DiagPanel.js
 let panel: { shutDown(): void } | null = null
 let disposed = false
 
+let resetHtml : string;
+
 // Same idea as in RetroG15.vue: Common.css / DiagPanel.css style BODY, DIV.x, etc.
 // directly, so retarget those at this component and make url()s absolute.
 function scopeCss(css: string, cssUrl: URL): string {
@@ -26,12 +28,15 @@ function scopeCss(css: string, cssUrl: URL): string {
 // The panel can only exist while the emulator is running: it reads the processor
 // and drum directly. G15.js announces start and stop on document.
 function attach() {
+    console.log("Attach");
   const ctx = g15?.getG15Context()
   if (panel || disposed || !host.value || !ctx?.processor || !ctx.devices) { return }
+  host.value!.innerHTML = resetHtml;
   panel = new DiagPanelClass(ctx, host.value)
 }
 
 function detach() {
+  console.log("Detach");
   const p = panel
   panel = null
   p?.shutDown()
@@ -51,7 +56,8 @@ onMounted(async () => {
     document.head.appendChild(el)
     styles.push(el)
   }
-  host.value!.innerHTML = doc.body.innerHTML
+  resetHtml = doc.body.innerHTML;
+  //host.value!.innerHTML = resetHtml;
 
   const [g, d] = await Promise.all([
     import(/* @vite-ignore */ new URL('G15.js', BASE).href),

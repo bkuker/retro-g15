@@ -6,7 +6,7 @@ const BASE = new URL(`${import.meta.env.BASE_URL}g15/webUI/`, location.href)
 
 const host = ref<HTMLElement>()
 const styles: HTMLStyleElement[] = []
-let mod;
+let mod : any;
 let holder: HTMLElement | null = null
 
 let disposed = false
@@ -43,7 +43,7 @@ function cleanup() {
 }
 
 onMounted(async () => {
-  document.body.addEventListener('pc-update', (event) => {
+  document.body.addEventListener('pc-update', (event: any) => {
     emit("pc", event.detail);
   });
 
